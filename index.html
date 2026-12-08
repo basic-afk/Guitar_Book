@@ -24,7 +24,7 @@ h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0}
 h2{font-size:22px;margin:0}
 .sub{color:var(--muted);margin:4px 0 0}
 b{font-weight:700}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);padding:6px;border-radius:16px;margin:20px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--panel);padding:6px;border-radius:16px;margin:20px 0}
 .tabs button{min-height:48px;border:0;border-radius:12px;background:transparent;font-weight:600;cursor:pointer}
 .tabs a{display:grid;place-items:center;min-height:48px;border-radius:12px;font-weight:600;text-decoration:none;color:inherit}
 .tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12)}
@@ -81,6 +81,36 @@ details.add summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .fallback{background:var(--panel);border-radius:16px;padding:16px;margin-top:12px}
 .fallback h3{margin:0 0 6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
+/* chords */
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pills button,.capo button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;cursor:pointer}
+.pills button[aria-pressed=true],.capo button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.crow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.crow select{min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:15px;max-width:46vw}
+#ccount{font-size:14px;color:var(--muted);margin:4px 0 0}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.ccard{position:relative;display:grid;justify-items:center;gap:2px;padding:10px 6px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;color:var(--ink)}
+.ccard:hover{border-color:var(--ink)}
+.ccard.done{border-color:var(--ok);background:var(--okbg)}
+.ccard .cn{font-size:18px;font-weight:700;line-height:1.1}
+.ccard .cs{font-size:12px;color:var(--muted)}
+.ccard .tick{position:absolute;top:6px;right:8px;color:var(--ok);font-weight:700}
+.cdhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cdhead h2{font-size:44px;line-height:1}
+.cdbody{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;margin-top:12px}
+@media(max-width:560px){.cdbody{grid-template-columns:1fr}.cdbody #cd-dia{justify-self:center}}
+.cdtip{background:var(--panel);border-radius:14px;padding:12px 14px;font-size:16px}
+.cdtip b{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.uses{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.uses span{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--panel)}.uses small{color:var(--muted)}
+.capo{display:flex;flex-wrap:wrap;gap:6px}
+.cres{border-radius:16px;padding:14px 16px;margin-top:12px;border:2px solid var(--line)}
+.cres .cv{font-size:22px;font-weight:700}
+.cres ul{margin:8px 0 0;padding-left:20px}.cres li{margin:4px 0}
+.cres.ok{border-color:var(--ok);background:var(--okbg)}.cres.ok .cv{color:var(--ok)}
+.cres.warn{border-color:var(--high)}.cres.warn .cv{color:var(--high)}
+.cres.bad{border-color:#d4341c}.cres.bad .cv{color:#d4341c}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+#cd-streak{font-weight:600;color:var(--ok);min-height:1.6em;margin-top:6px}
 @media(max-width:520px){.strings{grid-template-columns:repeat(4,minmax(0,1fr))}.readout .nn{font-size:52px}}
 @media(prefers-reduced-motion:reduce){.needle{transition:none}}
 </style></head><body>
@@ -89,6 +119,7 @@ details.add summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
   <p class="sub">Your song guides in one place, plus a tuner.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-songs" aria-selected="true">Songs</button>
+    <button role="tab" id="t-chords" aria-selected="false">Chords</button>
     <button role="tab" id="t-tune" aria-selected="false">Tuner</button>
     <a id="t-tune-gh" class="hidden" href="https://basic-afk.github.io/Guitar_Book/#tuner" target="_blank" rel="noopener">Tuner ↗</a>
   </div>
@@ -106,6 +137,41 @@ details.add summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
         <p class="sub" style="font-size:14px">Saved in this browser only.</p>
       </form>
     </details>
+  </section>
+
+  <section id="v-chords" class="hidden">
+    <div id="cpick">
+      <p class="sub" style="margin-top:0">Every chord from your songs. Tap one to see it, hear it and <b>check if you play it right</b>.</p>
+      <div class="crow" style="margin-top:12px"><input class="search" id="cq" type="search" placeholder="Search" aria-label="Search chords"><select id="csong" aria-label="Filter by song"></select></div>
+      <div class="pills" id="cf"></div>
+      <p id="ccount"></p>
+      <div class="cgrid" id="cgrid"></div>
+    </div>
+    <div id="cdet" class="hidden">
+      <button class="btn ghost" id="cd-back">← All chords</button>
+      <div class="cdhead" style="margin-top:14px"><h2 id="cd-name"></h2></div>
+      <p class="sub" id="cd-sub"></p>
+      <div class="cdbody">
+        <div id="cd-dia"></div>
+        <div>
+          <div class="cdtip"><b>Fingers</b><span id="cd-tip"></span><div class="sub" style="font-size:13px;margin-top:6px">Numbers: 1 index · 2 middle · 3 ring · 4 pinky. × = don't play. ○ = open.</div></div>
+          <p style="margin:12px 0 6px;font-weight:600">Capo</p>
+          <div class="capo" id="cd-capo"></div>
+          <p style="margin:12px 0 0;font-weight:600">In your songs</p>
+          <div class="uses" id="cd-uses"></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="cd-go" style="flex:1 1 200px">Check my chord</button><button class="btn alt" id="cd-hear">Hear it</button></div>
+      <div class="live hidden" id="cd-live"><span class="dot"></span><span id="cd-st"></span><span class="meter"><i id="cd-lv"></i></span></div>
+      <div id="cd-streak"></div>
+      <div id="cd-res" class="cres"></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>rings clean</span><span><i style="background:var(--high)"></i>muted / quiet</span><span><i style="background:#d4341c"></i>wrong</span><span><i style="background:var(--muted)"></i>can't tell</span></div>
+      <div class="fallback hidden" id="cd-fb"><h3>Record and check</h3>
+        <p>Live listening is off in this window. Strum the chord <b>once</b>, let it ring, and record 3 seconds (Voice Memos or camera), then pick the recording.</p>
+        <label class="btn alt">Choose a recording<input type="file" accept="audio/*,video/*" class="vh"></label>
+        <button class="btn ghost" id="cd-retry" style="margin-left:6px">Try the mic again</button></div>
+      <p class="sub hidden" id="cd-gh" style="margin-top:12px;font-size:14px">Live checking works in the <a href="https://basic-afk.github.io/Guitar_Book/#chords" target="_blank" rel="noopener">GitHub version ↗</a>.</p>
+    </div>
   </section>
 
   <section id="v-tune" class="hidden">
@@ -664,11 +730,11 @@ $('#addf').onsubmit = (e) => {
 /* ===== Tabs ===== */
 let leave = null;
 function show(v) {
-  $('#t-songs').setAttribute('aria-selected', v === 'songs'); $('#t-tune').setAttribute('aria-selected', v === 'tune');
-  $('#v-songs').classList.toggle('hidden', v !== 'songs'); $('#v-tune').classList.toggle('hidden', v !== 'tune');
+  ['songs', 'chords', 'tune'].forEach((k) => { $('#t-' + k).setAttribute('aria-selected', v === k); $('#v-' + k).classList.toggle('hidden', v !== k); });
   if (v !== 'tune' && leave) leave();
+  if (v !== 'chords' && typeof ckStop === 'function') ckStop();
 }
-$('#t-songs').onclick = () => show('songs'); $('#t-tune').onclick = () => show('tune');
+$('#t-songs').onclick = () => show('songs'); $('#t-tune').onclick = () => show('tune'); $('#t-chords').onclick = () => show('chords');
 
 /* ===== Tuner (ported from Strum & Sing) ===== */
 const TUNINGS = { std: { open: DSP.OPEN.slice(), names: ['E', 'A', 'D', 'G', 'B', 'E'] }, flat: { open: DSP.OPEN.map((m) => m - 1), names: ['E♭', 'A♭', 'D♭', 'G♭', 'B♭', 'E♭'] } };
@@ -764,7 +830,286 @@ $('#ref').onclick = () => Audio.pluck(OPN()[sel >= 0 ? sel : last], 0, 0.7);
   leave = () => { if (on) { setOn(false); stopAll(); } };
 }
 drawStrings(); renderList();
-{ const h = location.hash; if (ON_GH && /^#tuner/.test(h)) { setTuning(h === '#tuner-flat' ? 'flat' : 'std'); show('tune'); } }
+/* ===== Chord library: every shape from every guide ===== */
+const SONGCH = [
+  { s: 'Who Knows', v: 'Easy', capo: 1, ch: [
+    ['Cmaj7', 'x32000', 'x32000', 'Ring A3, middle D2'], ['D7', 'xx0212', 'xx0213', 'Middle G2, index B1, ring e2'],
+    ['Fmaj7', 'xx3210', 'xx3210', 'Ring D3, middle G2, index B1'], ['Fm7', 'xx1111', 'xx1111', 'Index flat across D-G-B-e on fret 1 (mini-barre)'],
+    ['D♭maj7', 'xx3111', 'xx3111', 'Index flat on fret 1 (G-B-e), ring D3'], ['C', 'x32010', 'x32010', 'Ring A3, middle D2, index B1'],
+    ['C7', 'x32310', 'x32410', 'Ring A3, middle D2, pinky G3, index B1'], ['Em7', '020000', '020000', 'Middle A2. That\'s it.'],
+    ['Am7', 'x02010', 'x02010', 'Middle D2, index B1']] },
+  { s: 'Who Knows', v: 'Real', capo: 0, ch: [
+    ['D♭maj7', 'x43111', 'x43111', 'Index flat on fret 1 (G-B-e), ring A4, middle D3'], ['E♭7', 'xx1323', 'xx1324', 'D7 shape up 1 fret: index D1, middle B2, ring G3, pinky e3'],
+    ['G♭maj7', '2x332x', '1x342x', 'Index E2, ring D3, pinky G3, middle B2. Mute A and e'], ['G♭m7', '2x222x', '1x234x', 'Index E2, then middle, ring, pinky on D2, G2, B2. Mute A and e'],
+    ['Dmaj7', 'xx0222', 'xx0111', 'Index flat on fret 2 across G-B-e'], ['D♭', 'x46664', 'x13331', 'Index flat on fret 4 (A to e), ring flat across D-G-B on fret 6'],
+    ['D♭7', 'x46464', 'x13141', 'Index flat on fret 4, ring D6, pinky B6'], ['Fm7', '131111', '131111', 'Index flat on fret 1 (all strings), ring A3'],
+    ['B♭m7', 'x13121', 'x13121', 'Index flat on fret 1 (A to e), ring D3, middle B2']] },
+  { s: 'Sweet Boy', v: 'Easy', capo: 1, ch: [
+    ['Am7', 'x02010', 'x02010', 'Middle D2, index B1'], ['D7', 'xx0212', 'xx0213', 'Middle G2, index B1, ring e2'],
+    ['Bm7', 'x20202', 'x10203', 'Index A2, middle G2, ring e2. Skip the low E'], ['E7', '020100', '020100', 'Middle A2, index G1'],
+    ['B7', 'x21202', 'x21304', 'Middle A2, index D1, ring G2, pinky e2'], ['Em7', '022030', '012030', 'Index A2, middle D2, ring B3']] },
+  { s: 'Sweet Boy', v: 'Real', capo: 0, ch: [
+    ['B♭m7', 'x13121', 'x13121', 'Index flat on fret 1 (A to e), ring D3, middle B2'], ['E♭7', 'xx1323', 'xx1324', 'D7 shape up 1 fret: index D1, middle B2, ring G3, pinky e3'],
+    ['Cm7', 'x35343', 'x13121', 'Index flat on fret 3, ring D5, middle B4'], ['F7', '131211', '131211', 'Index flat on fret 1 (all strings), ring A3, middle G2'],
+    ['C7', 'x35353', 'x13141', 'Index flat on fret 3, ring D5, pinky B5'], ['Fm7', '131111', '131111', 'Index flat on fret 1 (all strings), ring A3']] },
+  { s: 'Roommates', v: 'Easy', capo: 3, ch: [
+    ['C', 'x32010', 'x32010', 'Ring A3, middle D2, index B1'], ['E7', '020100', '020100', 'Middle A2, index G1'],
+    ['Am7', 'x02010', 'x02010', 'Middle D2, index B1'], ['A7', 'x02020', 'x01020', 'Index D2, middle B2'],
+    ['Dm7', 'xx0211', 'xx0211', 'Middle G2, index flat on B1 + e1'], ['Am', 'x02210', 'x02310', 'Middle D2, ring G2, index B1']] },
+  { s: 'Roommates', v: 'Real', capo: 0, ch: [
+    ['E♭', 'x68886', 'x13331', 'Index flat on fret 6 (A to e), ring flat across D-G-B on fret 8'], ['G7', '353433', '131211', 'Index flat on fret 3 (all strings), ring A5, middle G4'],
+    ['Cm7', 'x35343', 'x13121', 'Index flat on fret 3, ring D5, middle B4'], ['C7', 'x35353', 'x13141', 'Index flat on fret 3, ring D5, pinky B5'],
+    ['Fm7', '131111', '131111', 'Index flat on fret 1 (all strings), ring A3'], ['Cm', 'x35543', 'x13421', 'Index flat on fret 3, ring D5, pinky G5, middle B4']] },
+  { s: 'Best Part', v: 'Easy', capo: 0, ch: [
+    ['Dmaj7', 'xx0222', 'xx0111', 'Index flat on fret 2 across G-B-e'], ['Am7', 'x02010', 'x02010', 'Middle D2, index B1'],
+    ['Gmaj7', '320002', '210003', 'Middle E3, index A2, ring e2'], ['B♭maj7', 'x1323x', 'x1324x', 'Index A1, middle G2, ring D3, pinky B3. Mute the thin e']] },
+  { s: 'Best Part', v: 'Real', capo: 0, ch: [
+    ['Dmaj7', 'x5x675', 'x2x341', 'Middle A5, ring G6, pinky B7, index e5. Middle finger mutes D'], ['Am7', '5x555x', '1x234x', 'Index E5, middle D5, ring G5, pinky B5. Mute A and e'],
+    ['Gmaj7', '3x443x', '1x342x', 'Index E3, ring D4, pinky G4, middle B3. Mute A and e'], ['B♭maj7', '6x776x', '1x342x', 'The Gmaj7 shape slid up 3 frets'],
+    ['B♭maj13', '6x778x', '1x234x', 'B♭maj7 + pinky on B8']] },
+  { s: 'Get You', v: 'Easy', capo: 2, ch: [
+    ['Dm', 'xx0231', 'xx0231', 'Index e1, middle G2, ring B3'], ['Em7', '022030', '012030', 'Index A2, middle D2, ring B3'],
+    ['Am', 'x02210', 'x02310', 'Middle D2, ring G2, index B1'], ['G7', '320001', '320001', 'Ring E3, middle A2, index e1']] },
+  { s: 'Get You', v: 'Real', capo: 0, ch: [
+    ['Em', '022000', '023000', 'Middle A2, ring D2'], ['F♯m7', '242222', '131111', 'Index flat on fret 2 (all strings), ring A4'],
+    ['Bm', 'x24432', 'x13421', 'Index flat on fret 2 (A to e), ring D4, pinky G4, middle B3'], ['A7', 'x02020', 'x01020', 'Index D2, middle B2']] },
+  { s: 'Sparks', v: 'Easy', capo: 6, named: 1, ch: [
+    ['022000', '022000', '023000', 'Middle A2, ring D2', 'B♭m7'], ['x64000', 'x64000', 'x31000', 'Index D4, ring A6', 'B♭m(maj9)'],
+    ['x75000', 'x75000', 'x31000', 'Same shape, up 1 fret', 'B♭m7/D♭'], ['x87000', 'x87000', 'x21000', 'Index D7, middle A8', 'D♭9'],
+    ['x42000', 'x42000', 'x31000', 'Index D2, ring A4', 'G°'], ['x32000', 'x32000', 'x21000', 'Index D2, middle A3', 'G♭maj7'],
+    ['x30000', 'x30000', 'x20000', 'Middle A3 only', 'G♭maj9'], ['000000', '000000', '000000', 'All strings open', 'B♭m11'],
+    ['354000', '354000', '132000', 'Index E3, middle D4, ring A5', 'D♭maj7'], ['075000', '075000', '031000', 'Index D5, ring A7, low E open', 'B♭m'],
+    ['577000', '577000', '134000', 'Index E5, ring A7, pinky D7', 'E♭m(add9)'], ['355400', '355400', '134200', 'Index E3, middle G4, ring A5, pinky D5', 'D♭6']] },
+  { s: "Lover, You Should've Come Over", v: 'Easy', capo: 0, ch: [
+    ['D', 'xx0232', 'xx0132', 'Index G2, ring B3, middle e2'], ['C', 'x32010', 'x32010', 'Ring A3, middle D2, index B1'],
+    ['Em', '022000', '023000', 'Middle A2, ring D2'], ['C♯m7♭5', '042000', '031000', 'Ring A4, index D2. Low E open'],
+    ['F♯7♯5', '2x2330', '1x2340', 'Index E2, middle D2, ring G3, pinky B3. Mute the A string'], ['Bm7', 'x20202', 'x10203', 'Index A2, middle G2, ring e2'],
+    ['Dsus4', 'xx0233', 'xx0134', 'D shape, pinky on e3'], ['G6', '320000', '210000', 'Middle E3, index A2, rest open'],
+    ['D/F♯', '200232', '100243', 'Index E2, middle G2, pinky B3, ring e2'], ['Gm6', 'x10030', 'x10030', 'Index A1, ring B3'],
+    ['A', 'x02220', 'x01230', 'Index D2, middle G2, ring B2'], ['Cmaj7', 'x32000', 'x32000', 'Ring A3, middle D2']] },
+  { s: "Lover, You Should've Come Over", v: 'Real', capo: 0, ch: [
+    ['D', 'xx0232', 'xx0132', 'Index G2, ring B3, middle e2. Thumb over the neck mutes the low E'], ['Dsus2', 'xx0230', 'xx0130', 'The D shape with the middle finger lifted'],
+    ['Cadd9', 'x32033', 'x21034', 'Middle A3, index D2, ring B3, pinky e3'], ['Em9', '022002', '023004', 'Em + pinky on e2'],
+    ['Em', '022000', '023000', 'Middle A2, ring D2'], ['Em7', '022030', '023040', 'Em + pinky on B3'],
+    ['C♯m7♭5', 'x42000', 'x31000', 'Ring A4, index D2'], ['F♯7♯5', '2x2330', '1x2340', 'Index E2, skip A, middle D2, ring G3, pinky B3'],
+    ['G/B', 'x20030', 'x10030', 'Index A2, ring B3. Thumb mutes the low E'], ['D/A', 'x00232', 'x00132', 'D shape, let the open A ring'],
+    ['G', '320033', '210034', 'Middle E3, index A2, ring B3, pinky e3'], ['F♯', '244322', '134211', 'Index flat on fret 2 (all strings), E shape on top'],
+    ['Bm', 'x24432', 'x13421', 'Index flat on fret 2 (A to e), ring D4, pinky G4, middle B3'], ['Bm7', 'x24232', 'x13121', 'Bm, lift the pinky'],
+    ['C', 'x32010', 'x32010', 'Ring A3, middle D2, index B1'], ['Fdim', '1x0101', '0x0102', 'Thumb E1 (also mutes A), index G1, middle e1'],
+    ['D/F♯', '2x0232', '0x0132', 'Thumb E2 + a normal D shape'], ['Gm6', '3x0330', '2x0340', 'Middle E3 (mutes A), D open, ring G3, pinky B3'],
+    ['A6/9', '5x4600', '2x1400', 'Middle E5, index D4, pinky G6. B and e ring open'], ['G6/B', '7x5700', '3x1400', 'Ring E7, index D5, pinky G7. B and e open'],
+    ['Aadd9/C♯', '9x7900', '3x1400', 'Same shape as G6/B, 2 frets higher'], ['Cmaj7/E', '12-x-10-12-0-0', '3x1400', 'Same shape at fret 12'],
+    ['Bm11/D', '10-x-9-11-0-0', '2x1400', 'Middle E10, index D9, pinky G11']] },
+  { s: "Don't Want A Love Song", v: 'Easy', capo: 3, ch: [
+    ['Gmaj7', '320002', '210003', 'Middle E3, index A2, ring e2'], ['Gm6', 'x10030', 'x10030', 'Index A1, ring B3. Skip the low E'],
+    ['Bm7', 'x20202', 'x10203', 'Index A2, middle G2, ring e2. Skip the low E'], ['Am7', 'x02010', 'x02010', 'Middle D2, index B1'],
+    ['D7', 'xx0212', 'xx0213', 'Middle G2, index B1, ring e2'], ['Dmaj7', 'xx0222', 'xx0123', 'Index G2, middle B2, ring e2']] },
+  { s: "Don't Want A Love Song", v: 'Real', capo: 0, ch: [
+    ['B♭maj7', 'x1323x', 'x1324x', 'Index A1, ring D3, middle G2, pinky B3. Mute the thin e'], ['B♭m6', 'x1302x', 'x1302x', 'Index A1, ring D3, middle B2, G open. Mute the thin e'],
+    ['Dm7', 'xx0211', 'xx0211', 'Middle G2, index flat on B1 + e1'], ['Cm7', 'x35343', 'x13121', 'Index flat on fret 3, ring D5, middle B4'],
+    ['F7', '131211', '131211', 'Index flat on fret 1 (all strings), ring A3, middle G2'], ['Fmaj7', 'xx3210', 'xx3210', 'Ring D3, middle G2, index B1']] },
+  { s: 'Creep', v: 'Easy', capo: 7, ch: [
+    ['C', 'x32010', 'x32010', 'Ring A3, middle D2, index B1'], ['E', '022100', '023100', 'Middle A2, ring D2, index G1'],
+    ['Fmaj7', 'xx3210', 'xx3210', 'Ring D3, middle G2, index B1. Skip the 2 thick strings'], ['Fm6', 'xx0111', 'xx0123', 'Three fingertips side by side on fret 1. D string open']] },
+  { s: 'Creep', v: 'Real', capo: 0, ch: [
+    ['G', '320003', '210003', 'Middle E3, index A2, ring e3'], ['B', 'x24442', 'x13331', 'Index flat on fret 2 (A to e), ring flat across D-G-B on fret 4'],
+    ['C', 'x32010', 'x32010', 'Ring A3, middle D2, index B1'], ['Cm', 'x35543', 'x13421', 'Index flat on fret 3 (A to e), ring D5, pinky G5, middle B4']] },
+  { s: "Nothing's New", v: 'Easy', capo: 4, ch: [
+    ['G', '320003', '210003', 'Middle E3, index A2, ring e3'], ['Am', 'x02210', 'x02310', 'Middle D2, ring G2, index B1'],
+    ['C', 'x32010', 'x32010', 'Ring A3, middle D2, index B1'], ['D', 'xx0232', 'xx0132', 'Index G2, middle e2, ring B3'],
+    ['C7', 'x32310', 'x32410', 'C shape + pinky on G3'], ['D7', 'xx0212', 'xx0213', 'Index B1, middle G2, ring e2']] },
+  { s: "Nothing's New", v: 'Real', capo: 0, ch: [
+    ['B', 'x24442', 'x13331', 'Index flat on fret 2, ring flat across D-G-B on fret 4'], ['C♯m', 'x46654', 'x13421', 'Index flat on fret 4 (A to e), ring D6, pinky G6, middle B5'],
+    ['E', '022100', '023100', 'Middle A2, ring D2, index G1'], ['F♯', '244322', '134211', 'Index flat on fret 2 (all strings), E shape on top'],
+    ['E7', '020100', '020100', 'Middle A2, index G1'], ['F♯7', '242322', '131211', 'F♯ barre, lift your pinky']] },
+  { s: 'Babydoll', v: 'Easy', capo: 5, ch: [
+    ['Am', 'x02210', 'x02310', 'Middle D2, ring G2, index B1'], ['E', '022100', '023100', 'Middle A2, ring D2, index G1'],
+    ['Dm', 'xx0231', 'xx0231', 'Index e1, middle G2, ring B3'], ['Am/C', 'x32210', 'x42310', 'Your Am shape + pinky on A3']] },
+  { s: 'Babydoll', v: 'Real', capo: 0, ch: [
+    ['Dm', 'xx0231', 'xx0231', 'Index e1, middle G2, ring B3'], ['A', 'x02220', 'x01230', 'Index D2, middle G2, ring B2'],
+    ['Gm', '355333', '134111', 'Index flat on fret 3 (all strings), ring A5, pinky D5'], ['Dm/F', 'xx3231', 'xx3241', 'Ring D3, middle G2, pinky B3, index e1']] },
+  { s: 'No Scrubs', v: 'Easy', capo: 0, ch: [
+    ['Dm7', 'xx0211', 'xx0211', 'Middle G2, index flat on B1 + e1'], ['Am', 'x02210', 'x02310', 'Middle D2, ring G2, index B1'],
+    ['E7', '020100', '020100', 'Middle A2, index G1']] }
+];
+/* ===== Chords: collection + check ===== */
+const parseShape = (t) => (t.includes('-') ? t.split('-') : [...t]).map((c) => (c === 'x' ? -1 : +c));
+const STR_NAMES = ['low E', 'A', 'D', 'G', 'B', 'high e'];
+const CHORDS = (() => {
+  const map = new Map();
+  for (const g of SONGCH) for (const [n, t, fg, tip, snd] of g.ch) {
+    const key = n + '|' + t;
+    if (!map.has(key)) map.set(key, { id: 'c' + map.size, n, t, sh: parseShape(t), fg: parseShape(fg.replace(/x/g, 'x')), fgs: fg, tip, snd: snd || '', uses: [] });
+    const c = map.get(key);
+    if (!c.uses.some((u) => u.s === g.s && u.v === g.v)) c.uses.push({ s: g.s, v: g.v, capo: g.capo });
+  }
+  const all = [...map.values()];
+  for (const c of all) {
+    const caps = [...new Set(c.uses.map((u) => u.capo))];
+    c.capo = caps.length === 1 ? caps[0] : 0;
+    const fr = c.sh.filter((f) => f > 0);
+    const fg = [...c.fgs.replace(/-/g, '')];
+    c.barre = c.fgs.split('').filter((x) => x === '1').length >= 2 && !/^[x0]*$/.test(c.fgs);
+    c.high = fr.length && Math.min(...fr) >= 3;
+    c.diff = c.barre || c.high ? 'hard' : c.sh.filter((f) => f > 0).length >= 4 ? 'mid' : 'easy';
+  }
+  // same name, different shapes: label them
+  const byName = {}; all.forEach((c) => (byName[c.n] = (byName[c.n] || 0) + 1));
+  all.forEach((c) => { if (byName[c.n] > 1) c.variant = c.high ? 'up the neck' : c.barre ? 'barre' : 'open'; });
+  return all;
+})();
+const DONE_KEY = 'songbook-chords-ok';
+let chordOk = {};
+try { chordOk = JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch (e) { chordOk = {}; }
+const saveOk = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify(chordOk)); } catch (e) { /* */ } };
+
+/* chord diagram: strings vertical, low E on the left */
+function chordSVG(c, w = 120, marks = null) {
+  const sh = c.sh, fgs = c.fgs.includes('-') ? c.fgs.split('-') : [...c.fgs];
+  const used = sh.filter((v) => v > 0), hi = used.length ? Math.max(...used) : 1;
+  const start = hi > 4 ? Math.min(...used) : 1, rows = Math.max(4, hi - start + 1);
+  const W = w, H = w * (0.26 + rows * 0.17 + 0.16), px = W * 0.16, py = W * 0.26, gw = W - px * 2, sx = gw / 5, sy = W * 0.17, gh = sy * rows;
+  const col = (i) => (marks ? ({ ok: 'var(--ok)', quiet: 'var(--high)', bad: '#d4341c', shared: 'var(--muted)' }[marks[i]] || 'var(--ink)') : 'var(--ink)');
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(c.n)} chord diagram, ${esc(c.t)}">`;
+  for (let i = 0; i < 6; i++) s += `<line x1="${px + i * sx}" y1="${py}" x2="${px + i * sx}" y2="${py + gh}" stroke="currentColor" stroke-opacity=".5" stroke-width="${1 + (5 - i) * 0.22}"/>`;
+  for (let r = 0; r <= rows; r++) { const nut = r === 0 && start === 1; s += `<line x1="${px}" y1="${py + r * sy}" x2="${px + gw}" y2="${py + r * sy}" stroke="currentColor" stroke-opacity="${nut ? 1 : 0.3}" stroke-width="${nut ? W * 0.045 : 1.2}"/>`; }
+  if (start > 1) s += `<text x="${px - W * 0.085}" y="${py + sy * 0.68}" font-size="${W * 0.1}" text-anchor="end" fill="currentColor" font-weight="700">${start}</text>`;
+  // barre bar where finger 1 covers several strings on the same fret
+  const ones = sh.map((v, i) => (fgs[i] === '1' && v > 0 ? i : -1)).filter((i) => i >= 0);
+  if (ones.length >= 2 && ones.every((i) => sh[i] === sh[ones[0]])) {
+    const y = py + (sh[ones[0]] - start + 0.5) * sy;
+    s += `<rect x="${px + ones[0] * sx - W * 0.055}" y="${y - W * 0.055}" width="${(ones[ones.length - 1] - ones[0]) * sx + W * 0.11}" height="${W * 0.11}" rx="${W * 0.055}" fill="var(--ink)" opacity=".85"/>`;
+  }
+  sh.forEach((v, i) => {
+    const x = px + i * sx, y = py - W * 0.08;
+    if (v < 0) s += `<text x="${x}" y="${y + W * 0.04}" font-size="${W * 0.12}" text-anchor="middle" fill="${marks && marks[i] === 'bad' ? '#d4341c' : 'currentColor'}" opacity="${marks && marks[i] === 'bad' ? 1 : 0.55}" font-weight="700">×</text>`;
+    else if (v === 0) s += `<circle cx="${x}" cy="${y}" r="${W * 0.04}" fill="${marks ? col(i) : 'none'}" fill-opacity="${marks ? 0.25 : 0}" stroke="${col(i)}" stroke-width="2"/>`;
+    else { const cy = py + (v - start + 0.5) * sy; s += `<circle cx="${x}" cy="${cy}" r="${W * 0.068}" fill="${col(i)}"/>`;
+      if (/[1-4]/.test(fgs[i] || '')) s += `<text x="${x}" y="${cy + W * 0.034}" font-size="${W * 0.085}" font-weight="700" text-anchor="middle" fill="var(--bg)">${fgs[i]}</text>`; }
+  });
+  s += `<g font-size="${W * 0.075}" fill="currentColor" opacity=".55" text-anchor="middle">${['E', 'A', 'D', 'G', 'B', 'e'].map((n, i) => `<text x="${px + i * sx}" y="${py + gh + W * 0.11}">${n}</text>`).join('')}</g>`;
+  return s + '</svg>';
+}
+
+let chFilter = 'all', chSong = '', cur = null, ckCapo = 0;
+function renderChordList() {
+  const q = ($('#cq').value || '').trim().toLowerCase();
+  const list = CHORDS.filter((c) => (chFilter === 'all' || (chFilter === 'todo' ? !chordOk[c.id] : c.diff === chFilter))
+    && (!chSong || c.uses.some((u) => u.s === chSong)) && (!q || c.n.toLowerCase().includes(q) || c.uses.some((u) => u.s.toLowerCase().includes(q))));
+  $('#ccount').textContent = `${list.length} chord${list.length === 1 ? '' : 's'} · ${Object.keys(chordOk).filter((k) => CHORDS.some((c) => c.id === k)).length} of ${CHORDS.length} nailed`;
+  $('#cgrid').innerHTML = list.length ? list.map((c) => `<button class="ccard ${chordOk[c.id] ? 'done' : ''}" data-c="${c.id}">
+    ${chordSVG(c, 84)}<span class="cn">${esc(c.n)}</span><span class="cs">${c.variant ? esc(c.variant) + ' · ' : ''}${c.uses.length} song${c.uses.length > 1 ? 's' : ''}</span>${chordOk[c.id] ? '<span class="tick" aria-label="nailed">✓</span>' : ''}</button>`).join('')
+    : '<p class="empty">No chords match.</p>';
+}
+function openChord(id) {
+  const c = CHORDS.find((x) => x.id === id); if (!c) return;
+  cur = c; ckCapo = c.capo; ckStop();
+  $('#cpick').classList.add('hidden'); $('#cdet').classList.remove('hidden');
+  $('#cd-name').textContent = c.n;
+  $('#cd-sub').innerHTML = [c.snd ? `sounds like <b>${esc(c.snd)}</b> with capo ${c.capo}` : '', c.variant ? esc(c.variant) + ' version' : '', c.diff === 'hard' ? '<b>harder</b> (barre / up the neck)' : ''].filter(Boolean).join(' · ');
+  $('#cd-tip').innerHTML = esc(c.tip);
+  $('#cd-uses').innerHTML = c.uses.map((u) => `<span>${esc(u.s)} <small>${u.v}${u.capo ? ' · capo ' + u.capo : ''}</small></span>`).join('');
+  drawCapo(); showResult(null); window.scrollTo({ top: $('#v-chords').offsetTop - 10, behavior: 'smooth' });
+}
+function drawCapo() {
+  const caps = [...new Set([0, ...cur.uses.map((u) => u.capo)])].sort((a, b) => a - b);
+  $('#cd-capo').innerHTML = caps.map((k) => `<button data-cp="${k}" aria-pressed="${k === ckCapo}">${k ? 'Capo ' + k : 'No capo'}</button>`).join('');
+}
+const effShape = () => cur.sh.map((f) => (f < 0 ? -1 : f + ckCapo));
+function showResult(r) {
+  const box = $('#cd-res');
+  $('#cd-dia').innerHTML = chordSVG(cur, 190, r && r.marks);
+  if (!r) { box.className = 'cres'; box.innerHTML = '<p class="sub">Press <b>Check my chord</b>, then strum once and let it ring.</p>'; return; }
+  box.className = 'cres ' + r.cls;
+  box.innerHTML = `<div class="cv">${r.head}</div>${r.tips.length ? `<ul>${r.tips.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}`;
+}
+/* turn the DSP result into plain advice */
+function advise(res) {
+  const sh = effShape(), marks = sh.map((f) => (f < 0 ? null : 'ok')), tips = [];
+  const sName = (s) => `<b>string ${s}</b> (${STR_NAMES[6 - s]})`;
+  if (res.verdict === 'silent') return { cls: 'warn', head: 'I didn’t hear a chord', tips: ['Strum <b>once, firmly</b>, and let it ring for a second.', 'Hold the phone close to the sound hole.'], marks: null };
+  res.strings.forEach((x) => { const i = 6 - x.s; if (x.state === 'quiet') marks[i] = 'quiet'; if (x.state === 'shared') marks[i] = 'shared'; });
+  if (res.verdict === 'other') tips.push(`That sounded more like <b>${esc(res.other.split('|')[0])}</b>. Check your fingers against the picture.`);
+  if (res.fix) {
+    const i = 6 - res.fix.s; marks[i] = 'bad';
+    const want = cur.sh[i] >= 0 ? cur.sh[i] : null;
+    if (res.fix.kind === 'ring') tips.push(`${sName(res.fix.s)} is ringing but <u>shouldn’t</u>. ${i < 2 ? 'Start your strum on a thinner string, or rest your thumb on it to mute it.' : 'Let a fretting finger lightly touch it to mute it.'}`);
+    else if (res.fix.kind === 'fret') tips.push(`${sName(res.fix.s)} sounds a fret off. Your finger should be on <b>fret ${want}</b>${ckCapo ? ' above the capo' : ''}.`);
+    else if (res.fix.kind === 'open') tips.push(`${sName(res.fix.s)}: the finger isn’t pressing, so the <u>open</u> string sounds. Press with the <b>tip</b>, right behind the fret.`);
+  }
+  const quiet = res.quiet.filter((s) => !(res.fix && res.fix.s === s));
+  for (const s of quiet) {
+    const i = 6 - s, f = cur.sh[i], fg = (cur.fgs.includes('-') ? cur.fgs.split('-') : [...cur.fgs])[i];
+    if (f === 0) tips.push(`${sName(s)} should ring <b>open</b> but sounds dead. A finger is leaning on it: <b>arch</b> your fingers more.`);
+    else if (fg === '1' && cur.barre) tips.push(`${sName(s)} is muted under your <b>barre</b>. Roll the index a bit onto its side and move it closer to the fret.`);
+    else tips.push(`${sName(s)} sounds muted or buzzy. Press harder with the <b>fingertip</b>, close to the fret, and keep the finger upright.`);
+  }
+  if (res.verdict === 'good') return { cls: 'ok', head: '✓ Clean! Every string rang.', tips: [], marks };
+  if (!tips.length) tips.push('Almost. Strum a little slower and make sure every finger presses <b>straight down</b>.');
+  return { cls: res.verdict === 'other' ? 'bad' : 'warn', head: res.verdict === 'other' ? '✗ Not quite this chord' : 'Close, one thing to fix', tips, marks };
+}
+let streak = 0;
+function judge(x, sr) {
+  const lib = {}; CHORDS.forEach((c) => { if (c !== cur && c.n !== cur.n) lib[c.n + '|' + c.id] = c.sh.map((f) => (f < 0 ? -1 : f + ckCapo)); });
+  const res = DSP.checkChord(x, sr, effShape(), cur.n, lib);
+  const a = advise(res); showResult(a);
+  if (res.verdict === 'good') { if (++streak >= 2 && !chordOk[cur.id]) { chordOk[cur.id] = 1; saveOk(); renderChordList(); toast(`${cur.n} nailed ✓`); } }
+  else if (res.verdict !== 'silent') streak = 0;
+  $('#cd-streak').textContent = streak ? `${streak} clean in a row${chordOk[cur.id] ? '' : ' · 2 = nailed'}` : '';
+  return res;
+}
+
+/* live: wait for a strum, let it settle, analyse ~0.7 s of ringing */
+let ckOn = false, ckT = 0;
+function ckStop() { if (!ckOn) return; ckOn = false; clearTimeout(ckT); stopAll(); $('#cd-go').textContent = 'Check my chord'; $('#cd-go').classList.remove('on'); $('#cd-live').classList.add('hidden'); }
+async function ckStart() {
+  Audio.ac(); const ok = await Audio.micStart();
+  if (!ok) { $('#cd-fb').classList.remove('hidden'); return; }
+  ckOn = true; $('#cd-go').textContent = 'Stop'; $('#cd-go').classList.add('on'); $('#cd-live').classList.remove('hidden');
+  let prev = 0, armed = true, quietFor = 0;
+  const st = $('#cd-st'), lv = $('#cd-lv');
+  st.textContent = 'Listening… strum once';
+  loop(() => {
+    const r = Audio.level(); lv.style.width = Math.min(100, Math.round(Math.sqrt(r) * 400)) + '%';
+    if (!armed) { if (r < 0.006) { if (++quietFor > 6) { armed = true; st.textContent = 'Listening… strum again'; } } else quietFor = 0; prev = r; return; }
+    if (r > 0.012 && r > prev * 1.8) {
+      armed = false; quietFor = 0; st.textContent = 'Hearing it… let it ring';
+      clearTimeout(ckT); ckT = setTimeout(() => { if (!ckOn) return; const fr = Audio.micRaw(); if (fr) judge(fr.x, fr.sr); st.textContent = 'Mute the strings, then strum again'; }, 750);
+    }
+    prev = r;
+  }, 30);
+}
+
+/* recording fallback: find the strum, analyse the ring after it */
+async function ckFile(f) {
+  try {
+    toast('Checking your recording…');
+    const a = await Audio.decodeFile(f), hop = Math.round(a.sr * 0.01), N = Math.round(a.sr * 0.68);
+    let best = -1, bestJump = 0, prev = 0;
+    for (let i = 0; i + hop < a.x.length - N; i += hop) { const r = DSP.rms(a.x, i, i + hop); if (r > 0.01 && r - prev > bestJump) { bestJump = r - prev; best = i; } prev = r; }
+    if (best < 0) { showResult(advise({ verdict: 'silent' })); return; }
+    const st = best + Math.round(a.sr * 0.06); judge(a.x.slice(st, st + N), a.sr);
+  } catch (e) { toast('Couldn’t read that file. Try a voice memo (.m4a) or a video.'); }
+}
+
+{
+  $('#cf').innerHTML = [['all', 'All'], ['easy', 'Easy'], ['mid', 'Medium'], ['hard', 'Barre / high'], ['todo', 'Not nailed yet']].map(([k, l]) => `<button data-f="${k}" aria-pressed="${k === chFilter}">${l}</button>`).join('');
+  $('#csong').innerHTML = '<option value="">All songs</option>' + [...new Set(SONGCH.map((g) => g.s))].map((s) => `<option>${esc(s)}</option>`).join('');
+  $('#cf').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; chFilter = b.dataset.f; $$('#cf button').forEach((x) => x.setAttribute('aria-pressed', x === b)); renderChordList(); };
+  $('#csong').onchange = (e) => { chSong = e.target.value; renderChordList(); };
+  $('#cq').oninput = renderChordList;
+  $('#cgrid').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) openChord(b.dataset.c); };
+  $('#cd-back').onclick = () => { ckStop(); $('#cdet').classList.add('hidden'); $('#cpick').classList.remove('hidden'); renderChordList(); };
+  $('#cd-hear').onclick = () => Audio.strum(effShape());
+  $('#cd-capo').onclick = (e) => { const b = e.target.closest('[data-cp]'); if (!b) return; ckCapo = +b.dataset.cp; drawCapo(); };
+  $('#cd-go').onclick = () => (ckOn ? ckStop() : ckStart());
+  $('#cd-fb input').onchange = (e) => { const f = e.target.files[0]; if (f) ckFile(f); e.target.value = ''; };
+  $('#cd-retry').onclick = async () => { Audio.mic.blocked = false; $('#cd-fb').classList.add('hidden'); ckStart(); };
+  if (!ON_GH) $('#cd-gh').classList.remove('hidden');
+  renderChordList();
+}
+
+{ const h = location.hash; if (ON_GH && /^#tuner/.test(h)) { setTuning(h === '#tuner-flat' ? 'flat' : 'std'); show('tune'); } else if (h === '#chords') show('chords'); }
 }
 </script>
 </body></html>
