@@ -161,7 +161,7 @@ details.add summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
           <div class="uses" id="cd-uses"></div>
         </div>
       </div>
-      <div class="row" style="margin-top:16px"><button class="btn" id="cd-go" style="flex:1 1 200px">Check my chord</button><button class="btn alt" id="cd-hear">Hear it</button></div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="cd-go" style="flex:1 1 200px">Check my chord</button><a class="btn hidden" id="cd-golink" style="flex:1 1 200px" target="_blank" rel="noopener" href="https://basic-afk.github.io/Guitar_Book/#chords">Check my chord ↗</a><button class="btn alt" id="cd-hear">Hear it</button></div>
       <div class="live hidden" id="cd-live"><span class="dot"></span><span id="cd-st"></span><span class="meter"><i id="cd-lv"></i></span></div>
       <div id="cd-streak"></div>
       <div id="cd-res" class="cres"></div>
@@ -1010,7 +1010,7 @@ function openChord(id) {
   $('#cd-tip').innerHTML = esc(c.tip);
   $('#cd-uses').innerHTML = c.uses.map((u) => `<span>${esc(u.s)} <small>${u.v}${u.capo ? ' · capo ' + u.capo : ''}</small></span>`).join('');
   drawCapo(); showResult(null);
-  if (!ON_GH) { $('#cd-go').textContent = 'Check my chord ↗'; $('#cd-res').innerHTML = '<p class="sub">The mic only works on the <b>GitHub version</b>. <b>Check my chord ↗</b> opens this chord there, ready to listen.</p>'; } window.scrollTo({ top: $('#v-chords').offsetTop - 10, behavior: 'smooth' });
+  if (!ON_GH) { $('#cd-go').classList.add('hidden'); $('#cd-golink').classList.remove('hidden'); $('#cd-golink').href = GH + '#chord-' + c.id + '-' + ckCapo; $('#cd-res').innerHTML = '<p class="sub">The mic only works on the <b>GitHub version</b>. <b>Check my chord ↗</b> opens this chord there, ready to listen.</p>'; } window.scrollTo({ top: $('#v-chords').offsetTop - 10, behavior: 'smooth' });
 }
 function drawCapo() {
   const caps = [...new Set([0, ...cur.uses.map((u) => u.capo)])].sort((a, b) => a - b);
@@ -1102,8 +1102,8 @@ async function ckFile(f) {
   $('#cgrid').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) openChord(b.dataset.c); };
   $('#cd-back').onclick = () => { ckStop(); $('#cdet').classList.add('hidden'); $('#cpick').classList.remove('hidden'); renderChordList(); };
   $('#cd-hear').onclick = () => Audio.strum(effShape());
-  $('#cd-capo').onclick = (e) => { const b = e.target.closest('[data-cp]'); if (!b) return; ckCapo = +b.dataset.cp; drawCapo(); };
-  $('#cd-go').onclick = () => { if (!ON_GH) { window.open(GH + '#chord-' + cur.id + '-' + ckCapo, '_blank', 'noopener'); return; } ckOn ? ckStop() : ckStart(); };
+  $('#cd-capo').onclick = (e) => { const b = e.target.closest('[data-cp]'); if (!b) return; ckCapo = +b.dataset.cp; drawCapo(); $('#cd-golink').href = GH + '#chord-' + cur.id + '-' + ckCapo; };
+  $('#cd-go').onclick = () => { ckOn ? ckStop() : ckStart(); };
   $('#cd-fb input').onchange = (e) => { const f = e.target.files[0]; if (f) ckFile(f); e.target.value = ''; };
   $('#cd-retry').onclick = async () => { Audio.mic.blocked = false; $('#cd-fb').classList.add('hidden'); ckStart(); };
   renderChordList();
