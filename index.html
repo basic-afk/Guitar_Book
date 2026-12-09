@@ -1009,7 +1009,8 @@ function openChord(id) {
   $('#cd-sub').innerHTML = [c.snd ? `sounds like <b>${esc(c.snd)}</b> with capo ${c.capo}` : '', c.variant ? esc(c.variant) + ' version' : '', c.diff === 'hard' ? '<b>harder</b> (barre / up the neck)' : ''].filter(Boolean).join(' · ');
   $('#cd-tip').innerHTML = esc(c.tip);
   $('#cd-uses').innerHTML = c.uses.map((u) => `<span>${esc(u.s)} <small>${u.v}${u.capo ? ' · capo ' + u.capo : ''}</small></span>`).join('');
-  drawCapo(); showResult(null); window.scrollTo({ top: $('#v-chords').offsetTop - 10, behavior: 'smooth' });
+  drawCapo(); showResult(null);
+  if (!ON_GH) { $('#cd-go').textContent = 'Check my chord ↗'; $('#cd-res').innerHTML = '<p class="sub">The mic only works on the <b>GitHub version</b>. <b>Check my chord ↗</b> opens this chord there, ready to listen.</p>'; } window.scrollTo({ top: $('#v-chords').offsetTop - 10, behavior: 'smooth' });
 }
 function drawCapo() {
   const caps = [...new Set([0, ...cur.uses.map((u) => u.capo)])].sort((a, b) => a - b);
@@ -1102,14 +1103,14 @@ async function ckFile(f) {
   $('#cd-back').onclick = () => { ckStop(); $('#cdet').classList.add('hidden'); $('#cpick').classList.remove('hidden'); renderChordList(); };
   $('#cd-hear').onclick = () => Audio.strum(effShape());
   $('#cd-capo').onclick = (e) => { const b = e.target.closest('[data-cp]'); if (!b) return; ckCapo = +b.dataset.cp; drawCapo(); };
-  $('#cd-go').onclick = () => (ckOn ? ckStop() : ckStart());
+  $('#cd-go').onclick = () => { if (!ON_GH) { window.open(GH + '#chord-' + cur.id + '-' + ckCapo, '_blank', 'noopener'); return; } ckOn ? ckStop() : ckStart(); };
   $('#cd-fb input').onchange = (e) => { const f = e.target.files[0]; if (f) ckFile(f); e.target.value = ''; };
   $('#cd-retry').onclick = async () => { Audio.mic.blocked = false; $('#cd-fb').classList.add('hidden'); ckStart(); };
-  if (!ON_GH) $('#cd-gh').classList.remove('hidden');
   renderChordList();
 }
 
-{ const h = location.hash; if (ON_GH && /^#tuner/.test(h)) { setTuning(h === '#tuner-flat' ? 'flat' : 'std'); show('tune'); } else if (h === '#chords') show('chords'); }
+{ const h = location.hash; if (ON_GH && /^#tuner/.test(h)) { setTuning(h === '#tuner-flat' ? 'flat' : 'std'); show('tune'); } else if (h === '#chords') show('chords');
+  else { const m = /^#chord-(c\d+)-(\d+)$/.exec(h); if (m) { show('chords'); openChord(m[1]); ckCapo = +m[2]; drawCapo(); } } }
 }
 </script>
 </body></html>
