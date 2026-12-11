@@ -668,6 +668,8 @@ const ON_GH = /github\.io$/.test(location.hostname);
 if (!ON_GH) { $('#t-tune').classList.add('hidden'); $('#t-tune-gh').classList.remove('hidden'); }
 /* ===== Songs ===== */
 const GUIDES = [
+  { title: '505', artist: 'Arctic Monkeys', url: 'https://claude.ai/artifact/Xhk4UmPCZf9e5EPY1HrDct', tuning: 'std', added: '2026-12-11',
+    style: 'Real chords · no barre · one 2-chord loop', strum: 'D – – – · D U D U', tempo: '~70 BPM · 4/4', chords: ['Dm','Em'] },
   { title: 'Who Knows', artist: 'Daniel Caesar', url: 'https://claude.ai/artifact/DAxu36xMYHGkEdMV7s1w7Z', real: 'https://claude.ai/artifact/T3rKqK1RfRU2Za82nDqdvJ', tuning: 'std', capo: 1, added: '2026-11-29',
     style: 'Full song · 2 chord lines + bridge', strum: 'D – D U D U D U', tempo: '~60 BPM · slow', chords: ['Cmaj7','D7','Fmaj7','Fm7'] },
   { title: 'Sweet Boy', artist: 'Malcolm Todd', url: 'https://claude.ai/artifact/BvLH5i8hqsgcJM7JHTViC3', real: 'https://claude.ai/artifact/Rv7WvK2wWBW2dDLJy952PG', tuning: 'std', capo: 1, added: '2026-11-29',
@@ -832,6 +834,8 @@ $('#ref').onclick = () => Audio.pluck(OPN()[sel >= 0 ? sel : last], 0, 0.7);
 drawStrings(); renderList();
 /* ===== Chord library: every shape from every guide ===== */
 const SONGCH = [
+  { s: '505', v: 'Real', capo: 0, ch: [
+    ['Dm', 'xx7765', 'xx4321', 'Index e5, middle B6, ring G7, pinky D7. Mute low E and A'], ['Em', 'xx9987', 'xx4321', 'The Dm shape slid up 2 frets']] },
   { s: 'Who Knows', v: 'Easy', capo: 1, ch: [
     ['Cmaj7', 'x32000', 'x32000', 'Ring A3, middle D2'], ['D7', 'xx0212', 'xx0213', 'Middle G2, index B1, ring e2'],
     ['Fmaj7', 'xx3210', 'xx3210', 'Ring D3, middle G2, index B1'], ['Fm7', 'xx1111', 'xx1111', 'Index flat across D-G-B-e on fret 1 (mini-barre)'],
